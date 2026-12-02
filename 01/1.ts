@@ -16,7 +16,7 @@ for (const containerId of containerIds){
 }
 
 const product: number = [...containerMap]
-    .sort((a,b) => a[1] - a[b])
+    .sort((a,b) => b[1] - a[1])
     .slice(0, 3)
     .map((a) => a[0])
     .reduce((acc, cur) => acc * cur, 1)
