@@ -44,26 +44,15 @@ interface OptimizedStep {
 
 function furthestNextStep(remainingSteps:  Map<string, number>, initial: string, route: string): OptimizedStep {
     const optionValues = new Map<string, number>();
-    // `in` gets the keys from `remainingSteps`
-    console.log("negative one");
-    console.log(remainingSteps)
-    console.log("zero");
+
     for (const option of remainingSteps.keys()) {
-        console.log("one");
-        console.log([initial, option, route])
         const nextDistance: number = nextStepDistance(initial, option, route);
-        console.log(nextDistance)
         optionValues.set(option, nextDistance);
     }
-    // console.log("two")
-    // console.log(remainingSteps)
-    // console.log(optionValues)
-    // console.log("three")
-    // console.log([...optionValues].sort((a,b) => (b[1] - a[1]))[0][0])
+
     // which one is largest
     const furthest: string = [...optionValues].sort((a,b) => (b[1] - a[1]))[0][0];
-    // const furthest: string = "g";
-    // console.log(furthest);
+
     remainingSteps.set(furthest, remainingSteps.get(furthest) - 1);
     // remove if we have exhausted
     if (remainingSteps.get(furthest) == 0) {
@@ -82,8 +71,6 @@ function optimizeSteps(programSteps: string): string {
         const count = remainingSteps.get(step) ?? 0;
         remainingSteps.set(step, count + 1);
     }
-    console.log("minus2");
-    console.log(remainingSteps)
 
     let previousStep: string = "r";
     let nextStep: string = "";
@@ -93,7 +80,6 @@ function optimizeSteps(programSteps: string): string {
         optimizedSteps += nextStep;
     }
 
-
     return optimizedSteps
 }
 
@@ -101,7 +87,7 @@ function optimizeSteps(programSteps: string): string {
 // console.log(furthestNextStep(rs1, "r", route))
 // const optimizedProgram = optimizeSteps(shortPart2Program);
 const optimizedProgram = optimizeSteps(program);
-console.log(optimizedProgram)
+// console.log(optimizedProgram)
 const optimizedProgramLenth = overallDistance(optimizedProgram, route);
 console.log(optimizedProgramLenth)
 
