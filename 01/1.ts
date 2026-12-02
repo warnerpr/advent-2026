@@ -15,8 +15,12 @@ for (const containerId of containerIds){
     containerMap.set(containerId, count + 1);
 }
 
+function sort_on_val(a: number[], b: number[]): number {
+    return b[1] - a[1];
+}
+
 const product: number = [...containerMap]
-    .sort((a,b) => b[1] - a[1])
+    .sort(sort_on_val)
     .slice(0, 3)
     .map((a) => a[0])
     .reduce((acc, cur) => acc * cur, 1)
