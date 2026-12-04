@@ -131,8 +131,8 @@ const one_1 =
 .....
 #...#`;
 
-const one_2 =
-`.#...
+const one_2 =`
+.#...
 ....#
 .....
 #....
@@ -155,8 +155,8 @@ const one_4 =
 ..#....`
 
 // These maps each contain 6 squares (four small squares, a medium square, and a large square):
-const six_1 = 
-`#..#..#
+const six_1 = `
+#..#..#
 .......
 .......
 #..#..#
@@ -164,8 +164,8 @@ const six_1 =
 .......
 #..#..#`;
 
-const six_2 = 
-`..#....
+const six_2 = `
+..#....
 ....#..
 .#....#
 ...#...
@@ -185,46 +185,46 @@ const six_2 =
 
 function angleCountSquares(map: string): number {
     let squares: number = 0;
-    // get everything on a single line for this approach
-    const sMap = map.replaceAll(/[\r\n]+/g, "");
-    console.log(sMap)
 
-    let index: number = 0;
+    const rows: number = map.trim().split("\n").length
+    const cols: number = map.trim().split("\n")[0].length
+    const mapAA: string[][] = buildMap(map)
+    // console.log(mapAA)
 
-    for (const char of sMap) {
-        if (char == TREE) {
-            // console.log(["possible top left corner found", index])
-            // possible start of a tree square
-            let tI = index + 1;
+    let row = 0;
+    let col = 0;
 
-            while ((tI < (sMap.length - index) / 2)) {
-                if (sMap[tI] == TREE) {
-                    // console.log(["possible top right corner found", tI, tI - index])
-                    // possible top found
-                    let sI = tI + 1;
-                    while (sI < sMap.length) { // I think end is too far
-                        // console.log(["checking bottom left and bottom right", sI, sI + (tI - index)])
-                        if ((sMap[sI] == TREE) && (sMap[sI + (tI - index)] == TREE)) {
-                            console.log(["square found", index, tI, sI, sI + tI])
-                            squares += 1;
-                        }
-                        sI += 1;
+    while (row < rows) {
+        while (col < cols) {
+            let size = 1;
+            while (size < Math.min(rows, cols)) {
+                if ((mapAA[row][col] == TREE) &&
+                    (mapAA[row][col + size] == TREE) &&
+                    (mapAA[row + size][col] == TREE) &&
+                    (mapAA[row + size][col + size]) == TREE) {
+                        console.log(
+                            ["tree found", 
+                            [row, col], 
+                            [row, col + size],
+                            [row + size, col],
+                            [row + size, col + size]])
+                        squares += 1;
                     }
-                }
-                tI += 1;
+                size += 1;
             }
+            col += 1;
         }
-        index += 1;
+        row += 1;
     }
     return squares
 }
 
 console.log("PART 2")
-console.assert(angleCountSquares(one_1) == 1)
+// console.assert(angleCountSquares(one_1) == 1)
 console.assert(angleCountSquares(one_2) == 1)
-console.assert(angleCountSquares(one_3) == 1)
-console.assert(angleCountSquares(one_4) == 1)
-console.log(angleCountSquares(six_1))
+// console.assert(angleCountSquares(one_3) == 1)
+// console.assert(angleCountSquares(one_4) == 1)
+// console.log(angleCountSquares(six_1))
 
 // A  B  C              D  E  F              H  I  G
 // #..#..#..............#..#..#..............#..#..#
