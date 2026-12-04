@@ -50,46 +50,73 @@ function findGrids(map: string[][]): [number, number][] {
     return coordinates
 }
 
+// const map: string[][] = buildMap(sample_map_1)
+// console.log(map)
+
+///////////////////////////////////////////////////
 // different approach
 // a square of trees should look like
 // (x, y), (x+S, y), (x, y+S), (x+S, y+S)
 // where S is the size of the square
 // I think we can just scan the string iteratively rather than building a matrix
-const sample_map_string: string = "#.#.#.....#.#.#.....#.#.#";
-const rows = 5;
-const cols = 5;
-let index: number = 0;
 
-const map: string = sample_map_string;
-
-const row = (n: number) => Math.trunc(n / rows);
-const col = (n: number) => n % cols;
-const iFC = (r: number, c: number) => ((r * rows) + (c))
-
-const xxx = 
+const xxx: string =  
 `#.#.#
 .....
 #.#.#
 .....
-#.#.#`
+#.#.#`;
 
-for (const char of map) {
-    if (char == TREE) {
-        // console.log(["TREE", index, row(index), col(index)])
-        let gridSize: number = 1;
-        while (((row(index) + gridSize) < rows) && ((col(index) + gridSize) < cols)) {
-            // console.log(["GRID SEARCH", index, row(index), col(index), gridSize])
-            if (map[iFC(row(index) + gridSize, col(index))] == TREE &&
-                map[iFC(row(index) , col(index) + gridSize)] == TREE && 
-                map[iFC(row(index)  + gridSize, col(index) + gridSize)] == TREE) {
-                    console.log(['SQUARE', row(index), col(index), gridSize])
-                }
-            gridSize += 1;
+const yyy = 
+`#####
+#####
+#####
+#####
+#####`;
+
+const zzz = 
+`#.#.#
+.....
+#.#.#
+.....
+#.#.#`;
+
+
+function countSquares(map: string): number {
+
+    // get everything on a single line for this approach
+    const sMap = map.replaceAll(/[\r\n]+/g, "");
+    const rows: number = map.trim().split("\n").length
+    const cols: number = map.trim().split("\n")[0].length
+
+    const row = (n: number) => Math.trunc(n / rows);
+    const col = (n: number) => n % cols;
+    const iFC = (r: number, c: number) => ((r * rows) + (c))
+
+    let squares: number = 0;
+    let index: number = 0;
+
+    for (const char of sMap) {
+        if (char == TREE) {
+            // console.log(["TREE", index, row(index), col(index)])
+            let gridSize: number = 1;
+            while (((row(index) + gridSize) < rows) && ((col(index) + gridSize) < cols)) {
+                // console.log(["GRID SEARCH", index, row(index), col(index), gridSize])
+                if (sMap[iFC(row(index) + gridSize, col(index))] == TREE &&
+                    sMap[iFC(row(index) , col(index) + gridSize)] == TREE && 
+                    sMap[iFC(row(index)  + gridSize, col(index) + gridSize)] == TREE) {
+                        // console.log(['SQUARE', row(index), col(index), gridSize])
+                        squares += 1;
+                    }
+                gridSize += 1;
+            }
         }
+        index += 1;
     }
-    index += 1;
+    console.log(squares)
+    return squares
 }
 
-
-// const map: string[][] = buildMap(sample_map_1)
-// console.log(map)
+console.assert(countSquares(xxx) == 5)
+console.assert(countSquares(zzz) == 5)
+console.assert(countSquares(yyy) == 30)
