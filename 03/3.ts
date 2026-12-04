@@ -183,6 +183,14 @@ const six_2 = `
 //    return squaresFound
 //}
 
+function getP2P3P4(x: number, y: number, size: number, rotation: number): number[][] {
+    const p2: number[] = [x + (size - rotation), y + rotation];
+    const p3: number[] = [p2[0] - rotation, p2[1] + (size - rotation)];
+    const p4: number[] = [p3[0] - (size - rotation), p3[1] - rotation];
+    //  console.log(["p2p3p4", [x,y], p2, p3, p4, size, rotation])
+    return [p2, p3, p4]
+}
+
 function angleCountSquares(map: string): number {
     let squares: number = 0;
 
@@ -190,26 +198,50 @@ function angleCountSquares(map: string): number {
     const cols: number = map.trim().split("\n")[0].length
     const mapAA: string[][] = buildMap(map)
     // console.log(mapAA)
+    const inGrid = (x: number, y: number) => (x < cols && x >= 0 && y < rows && y >= 0)
 
-    let row = 0;
-    let col = 0;
+   let row = 0;
 
     while (row < rows) {
+        let col = 0
         while (col < cols) {
             let size = 1;
             while (size < Math.min(rows, cols)) {
-                if ((mapAA[row][col] == TREE) &&
-                    (mapAA[row][col + size] == TREE) &&
-                    (mapAA[row + size][col] == TREE) &&
-                    (mapAA[row + size][col + size]) == TREE) {
-                        console.log(
-                            ["tree found", 
-                            [row, col], 
-                            [row, col + size],
-                            [row + size, col],
-                            [row + size, col + size]])
-                        squares += 1;
+                let rotation = 0;
+                while (rotation < size) {
+                    const p2p3p4: number[][] = getP2P3P4(row, col, size, rotation);
+                    const p2 = p2p3p4[0];
+                    const p3 = p2p3p4[1];
+                    const p4 = p2p3p4[2];
+                    if (inGrid(p2[0], p2[1]) &&  
+                        inGrid(p3[0], p3[1]) && 
+                        inGrid(p4[0], p4[1])) {
+                            // console.log(
+                            //         ["in grid",
+                            //         size, rotation, 
+                            //         [row, col], 
+                            //          p2, p3, p4]);
+                       
+                        if ((mapAA[col][row] == TREE) &&
+                            (mapAA[p2[1]][p2[0]] == TREE) &&
+                            (mapAA[p3[1]][p3[0]] == TREE) &&
+                            (mapAA[p4[1]][p4[0]] == TREE)) {
+                                // console.log(
+                                //     ["tree found", 
+                                //     [row, col], 
+                                //     p2, p3, p4]);
+                                squares += 1;
+                            }
+                        if (mapAA[col][row] == TREE) {
+                            // console.log(
+                            //         ["tree NOT found",
+                            //         size, rotation, 
+                            //         [row, col], 
+                            //          p2, p3, p4]);
+                        }
                     }
+                    rotation += 1;
+                }
                 size += 1;
             }
             col += 1;
@@ -219,12 +251,18 @@ function angleCountSquares(map: string): number {
     return squares
 }
 
+
+
 console.log("PART 2")
-// console.assert(angleCountSquares(one_1) == 1)
+console.log(getP2P3P4(1, 0, 4, 1))
+console.assert(angleCountSquares(one_1) == 1)
 console.assert(angleCountSquares(one_2) == 1)
-// console.assert(angleCountSquares(one_3) == 1)
-// console.assert(angleCountSquares(one_4) == 1)
-// console.log(angleCountSquares(six_1))
+console.assert(angleCountSquares(one_3) == 1)
+console.assert(angleCountSquares(one_4) == 1)
+console.assert(angleCountSquares(six_1) == 6)
+console.assert(angleCountSquares(six_2) == 6)
+
+console.log(angleCountSquares(readInputFile("input_part2.txt")))
 
 // A  B  C              D  E  F              H  I  G
 // #..#..#..............#..#..#..............#..#..#
