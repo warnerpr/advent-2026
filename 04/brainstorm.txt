@@ -1,0 +1,52 @@
+rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???
+
+Go through segments of the string and see if they match later.
+To take the first one:
+1. r - does that match the rest of the barcode?
+2. rg - does that match?
+
+So we'll need a function to split the barcode into chunks of increasingly larger size, seeing what is the largest size that still
+satisfies the match. Question marks of course just match.  
+
+If I chunked the first one, at chunk length of 3 we'd get:
+rgbrgbrgbr
+rgb
+rgb
+rgb
+r
+solution rgb
+
+Second chunk length 2 looks like:
+?rv
+?r
+v
+soltion rv
+
+
+o??v???y
+o??v?
+??y
+solution: o?yv? example ovyvo
+
+??bg?v??
+??bg
+?v??
+solution: ?vbg
+
+Chunking I guess is easy but we'll need an efficent way to compare each char of each chunk, 
+chunks = 
+    ['rgb',
+     '?gb', 
+     'r?b',
+     'r'];
+I think reduce can get the string
+
+
+chunks[each][0] // [r, ?, r, r]
+match = reduce or map
+
