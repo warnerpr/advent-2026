@@ -120,3 +120,121 @@ function countSquares(map: string): number {
 console.assert(countSquares(xxx) == 5)
 console.assert(countSquares(zzz) == 5)
 console.assert(countSquares(yyy) == 30)
+
+console.assert(countSquares(readInputFile()) == 288)
+
+
+const one_1 =
+`#...#
+.....
+.....
+.....
+#...#`;
+
+const one_2 =
+`.#...
+....#
+.....
+#....
+...#.`;
+
+const one_3 =
+`..#..
+.....
+#...#
+.....
+..#..`
+
+const one_4 =
+`....#..
+.......
+#......
+.......
+......#
+.......
+..#....`
+
+// These maps each contain 6 squares (four small squares, a medium square, and a large square):
+const six_1 = 
+`#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#`;
+
+const six_2 = 
+`..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..`;
+
+// ..#........#...#....#...#...#....#...#........#..
+
+
+// function searchForSquares(sMap: string): number {
+//    let squaresFound: number = 0;
+//    let tLoc = sMap.indexOf(TREE)
+//    sMap.slice(tLoc)
+//    return squaresFound
+//}
+
+function angleCountSquares(map: string): number {
+    let squares: number = 0;
+    // get everything on a single line for this approach
+    const sMap = map.replaceAll(/[\r\n]+/g, "");
+    console.log(sMap)
+
+    let index: number = 0;
+
+    for (const char of sMap) {
+        if (char == TREE) {
+            // console.log(["possible top left corner found", index])
+            // possible start of a tree square
+            let tI = index + 1;
+
+            while ((tI < (sMap.length - index) / 2)) {
+                if (sMap[tI] == TREE) {
+                    // console.log(["possible top right corner found", tI, tI - index])
+                    // possible top found
+                    let sI = tI + 1;
+                    while (sI < sMap.length) { // I think end is too far
+                        // console.log(["checking bottom left and bottom right", sI, sI + (tI - index)])
+                        if ((sMap[sI] == TREE) && (sMap[sI + (tI - index)] == TREE)) {
+                            console.log(["square found", index, tI, sI, sI + tI])
+                            squares += 1;
+                        }
+                        sI += 1;
+                    }
+                }
+                tI += 1;
+            }
+        }
+        index += 1;
+    }
+    return squares
+}
+
+console.log("PART 2")
+console.assert(angleCountSquares(one_1) == 1)
+console.assert(angleCountSquares(one_2) == 1)
+console.assert(angleCountSquares(one_3) == 1)
+console.assert(angleCountSquares(one_4) == 1)
+console.log(angleCountSquares(six_1))
+
+// A  B  C              D  E  F              H  I  G
+// #..#..#..............#..#..#..............#..#..#
+//           1         2         3         4
+// 01234567890123456789012345678901234567890123456789
+// B, D, F, H
+// 3, 
+
+
+// ....#.........#...................#.........#....
+// 01234567890123456789012345678901234567890123456789
+//           1         2         3         4
+// 4, 14, 34, 44
