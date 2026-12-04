@@ -33,10 +33,12 @@ const chunks1 = ["rgb", "rgb", "rg?"]
 const chunks2 = ["rgb", "rgb", "r"]
 const chunks3 = ["rgb", "rgb", "rg?"]
 const chunks4 = ["r?b", "r?b", "r??"]
+const chunks5 = ["ryogbiv"]
 console.assert(checkMatch(chunks1) == "rgb")
 console.assert(checkMatch(chunks2) == "rgb")
 console.assert(checkMatch(chunks3) == "rgb")
 console.assert(checkMatch(chunks4) == "r?b")
+console.assert(checkMatch(chunks5) == "ryogbiv") 
 
 function splitString(input: string, length: number): string[] {
     const chunks: string[] = [];
@@ -51,7 +53,7 @@ function splitString(input: string, length: number): string[] {
 function findShortestMatch(barcode: string): string {
     let shortestMatch = "";
     let chunkSize = 1;
-    while (chunkSize < barcode.length) {
+    while (chunkSize <= barcode.length) {
         let chunks = splitString(barcode, chunkSize)
         // console.log(chunks)
         let match = checkMatch(chunks);
@@ -66,23 +68,26 @@ function findShortestMatch(barcode: string): string {
 }
 
 function minInstructions(barcode: string): number {
-    const len = findShortestMatch(barcode).length;
-    // console.log(barcode, len)
+    const shortestMatch = findShortestMatch(barcode);
+    const len = shortestMatch.length
+    // console.log(barcode, shortestMatch, len)
     return len
 }
 
 // console.log(splitString("rgbrgbrgbr", 3))
-console.log(findShortestMatch("rgbrgbrgbr"))
-console.log(findShortestMatch("?rv"))
-console.log(findShortestMatch("o??v???y"))
-console.log(findShortestMatch("??b?????"))
-console.log(findShortestMatch("???"))
+// console.log(findShortestMatch("rgbrgbrgbr"));
+// console.log(findShortestMatch("?rv"));
+// console.log(findShortestMatch("o??v???y"));
+// console.log(findShortestMatch("??b?????"));
+// console.log(findShortestMatch("???"));
 
-console.assert(minInstructions("rgbrgbrgbr") == 3)
-console.assert(minInstructions("?rv") == 2)
-console.assert(minInstructions("o??v???y") == 5)
-console.assert(minInstructions("??b?????") == 1)
-console.assert(minInstructions("???") == 1)
+console.assert(minInstructions("rgbrgbrgbr") == 3);
+console.assert(minInstructions("?rv") == 2);
+console.assert(minInstructions("o??v???y") == 5);
+console.assert(minInstructions("??b?????") == 1);
+console.assert(minInstructions("??bg?v??") == 4);
+console.assert(minInstructions("???") == 1);
+console.assert(minInstructions("gvy??o") == 6);
 
 import { readFileSync } from "node:fs";
 
@@ -92,12 +97,23 @@ function readInputFile(fname: string = "input.txt"): string {
     return readFileSync(fname, "utf-8"); 
 }
 
-function processBarCodeFile(fname: string = "input.txt"): number {
-    const infcontent = readInputFile(fname);
+function processBarCodeContent(infcontent: string): number {;
     const lines = infcontent.trim().split("\n");
     const totalCount = lines.reduce((cnt, line) => cnt + minInstructions(line), 0);
     return totalCount
 }
 
-console.log(processBarCodeFile())
-console.assert(processBarCodeFile() == 7178)
+const allExamples = 
+`rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???`;
+
+// console.log(processBarCodeContent(allExamples))
+// console.assert(processBarCodeContent(allExamples) == 16)
+
+const challenge1Content = readInputFile()
+console.log(processBarCodeContent(challenge1Content))
+console.assert(processBarCodeContent(challenge1Content) == 7928)
