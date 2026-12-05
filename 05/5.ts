@@ -213,9 +213,10 @@ function* permutations<T>(items: T[], length: number = items.length): Generator<
 
   for (let i = 0; i < items.length; i++) {
     const current = items[i];
-    const remaining = [...items.slice(0, i), ...items.slice(i + 1)];
+    // const remaining = [...items.slice(0, i), ...items.slice(i + 1)];
 
-    for (const perm of permutations(remaining, length - 1)) {
+    // for (const perm of permutations(remaining, length - 1)) {
+    for (const perm of permutations(items, length - 1)) {
       yield [current, ...perm];
     }
   }
@@ -234,6 +235,13 @@ function findAllValues(buttons: string ): number[] {
     return [...allVals].sort((a, b) => a - b)
 }
 
+function sum(nums: number[]): number {
+  return nums.reduce((acc, current) => acc + current, 0);
+}
+
 const example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 log(findValueOfSequence(example.replaceAll("[", "").replaceAll("]", "").split(" ")))
-log(findAllValues(example))
+log(sum(findAllValues(example)));
+
+const puzzlePartOne = "[oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]"
+log(sum(findAllValues(puzzlePartOne)));
