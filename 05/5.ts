@@ -69,7 +69,7 @@ const numToDisp = (num: number): number[] =>String(num).split("").reduce<number[
   return acc;
 }, []);
 
-type ButtonFunction = (button: string, display: number[]) => number[];
+type ButtonFunction = (button: string, display: readonly number[]) => number[];
 
 // [A]: When pressed, appends A to the displayed value. 
 // (If the displayed value was 0, it is replaced with A instead.) 
@@ -77,8 +77,9 @@ type ButtonFunction = (button: string, display: number[]) => number[];
 // and pushing it a second time would change the value to 33.
 function bNumber(button: string, display: number[]): number[] {
     if (display.length == 1 && display[0] == 0) {display = []}
-    display.push(parseInt(button));
-    return display
+    const newDisplay = [...display];
+    newDisplay.push(parseInt(button))
+    return newDisplay;
 }
 assert(aE(bNumber("9", []),[9]));
 assert(aE(bNumber("9", [0]),[9]));
@@ -87,12 +88,12 @@ assert(aE(bNumber("9", [8]), [8, 9]));
 // [*A]: When pressed, multiplies the displayed value by A. 
 // If the screen currently shows 0, pushing [*11] once would leave the value as 0; 
 // if the screen currently shows 123, pushing [*11] would change the value to 1353.
-function bMult(button: string, display: number[]): number[] {
+function bMult(button: string, display: readonly number[]): number[] {
     if (display.length == 0) {return []}
     const x = dispToNum(display)
     const y = parseInt(button.slice(1));
-    display = numToDisp(x*y)
-    return display
+    const newDisplay = numToDisp(x*y)
+    return newDisplay
 }
 assert(aE(bMult("*2", [2]), [4]));
 assert(aE(bMult("*1", [2]), [2]));
@@ -106,12 +107,12 @@ assert(aE(bMult("*2", [2, 2]), [4, 4]));
 // [/A]: When pressed, divides the displayed value by A, rounded down. 
 // If the screen currently shows 118, pushing [/7] would change the value to 16; 
 // pushing [/7] again would change the value to 2.
-function bDiv(button: string, display: number[]): number[] {
+function bDiv(button: string, display: readonly number[]): number[] {
     if (display.length == 0) {return []}
     const x = dispToNum(display)
     const y = parseInt(button.slice(1));
-    display = numToDisp(Math.trunc(x/y))
-    return display
+    const newDisplay = numToDisp(Math.trunc(x/y))
+    return newDisplay
 }
 assert(aE(bDiv("/2", [4]), [2]));
 assert(aE(bDiv("/2", [5]), [2]));
@@ -124,7 +125,7 @@ assert(aE(bDiv("/2", [0]), [0]));
 // [A->B]: When pressed, replaces all instances of A in the displayed value with B. 
 // If the screen currently shows 101, pushing [1->8] would change the value to 808. 
 // If the screen currently shows 0, pushing [0->8] would change the value to 8.
-function bSwap(button: string, display: number[]): number[] {
+function bSwap(button: string, display: readonly number[]): number[] {
     if (display.length == 0) {return []}
     const chunks = button.split("->");
     const a = parseInt(chunks[0]);
@@ -144,7 +145,7 @@ assert(aE(bSwap("1->8", [8, 1]), [8, 8]));
 // [oct]: When pressed, replaces the displayed value with the digits of its octal representation. 
 // If the screen currently shows 123, pushing [oct] would change the value to 173; 
 // pushing [oct] a second time would change the value to 255.
-function bOct(button: string, display: number[]): number[] {
+function bOct(button: string, display: readonly number[]): number[] {
     if (display.length == 0) {return []}
     const x = dispToNum(display)
     return numToDisp(parseInt(x.toString(8)))
@@ -159,7 +160,7 @@ assert(aE(bOct("oct", [0]), [0]))
 // If the screen currently shows 26, pushing [bksp] would change the value to 2; 
 // pushing [bksp] a second time would change the value to 0, 
 // and pushing [bksp] again would leave the value as 0.
-function bBksp(button: string, display: number[]): number[] {
+function bBksp(button: string, display: readonly number[]): number[] {
     if (display.length == 0) {return []}
     if (display.length == 1) {return [0]}
     return display.slice(0, display.length - 1)
@@ -193,8 +194,10 @@ function findValueOfSequence(buttSeq: string[]): number[] {
     for (const button of buttSeq) {
         const buttFunc = getButtonFunc(button)
         let newDisplay = buttFunc(button, display)
-        // log(button, display, newDisplay)
-        display = newDisplay
+        if (newDisplay.length <= 4) {
+            // log(button, display, newDisplay)
+            display = newDisplay
+        }
     }
     return display;
 }
@@ -223,14 +226,17 @@ function* permutations<T>(items: T[], length: number = items.length): Generator<
 }
 
 
-function findAllValues(buttons: string ): number[] {
+function findAllValues(buttons: string, presses: number[]): number[] {
     const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ");
     const allVals = new Set<number>();
     let val: number = 0;
-    for (const perm of permutations(buttonA, 3)) {
-        val = dispToNum(findValueOfSequence(perm));
-        console.log(perm, val); 
-        allVals.add(val);       
+    for (const numPresses of presses) {
+        for (const perm of permutations(buttonA, numPresses)) {
+            log(buttonA, numPresses, perm)
+            val = dispToNum(findValueOfSequence(perm));
+            // console.log(perm, val); 
+            allVals.add(val);       
+        }
     }
     return [...allVals].sort((a, b) => a - b)
 }
@@ -241,7 +247,11 @@ function sum(nums: number[]): number {
 
 const example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 log(findValueOfSequence(example.replaceAll("[", "").replaceAll("]", "").split(" ")))
-log(sum(findAllValues(example)));
+log(sum(findAllValues(example, [3])));
 
 const puzzlePartOne = "[oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]"
-log(sum(findAllValues(puzzlePartOne)));
+log(sum(findAllValues(puzzlePartOne, [3])));
+assert(sum(findAllValues(puzzlePartOne, [3])) == 16122)
+
+log("foo", sum(findAllValues(example, [1, 2, 3, 4, 5, 6, 7])));
+// log(sum(findAllValues(puzzlePartOne)));
