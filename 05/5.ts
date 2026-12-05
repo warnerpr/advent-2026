@@ -118,8 +118,53 @@ assert(aE(bDiv("/2", [5]), [2]));
 // console.log(bDiv("/0", [5]))
 assert(aE(bDiv("/1", [5]), [5]));
 assert(aE(bDiv("/7", [1, 1, 8]), [1, 6]));
+assert(aE(bDiv("/2", []), []));
 
-// [A->B]: When pressed, replaces all instances of A in the displayed value with B. If the screen currently shows 101, pushing [1->8] would change the value to 808. If the screen currently shows 0, pushing [0->8] would change the value to 8.
-// [oct]: When pressed, replaces the displayed value with the digits of its octal representation. If the screen currently shows 123, pushing [oct] would change the value to 173; pushing [oct] a second time would change the value to 255.
-// [bksp]: When pressed, removes the rightmost digit of the displayed value. (If the displayed value only had one digit, the value becomes 0 instead.) If the screen currently shows 26, pushing [bksp] would change the value to 2; pushing [bksp] a second time would change the value to 0, and pushing [bksp] again would leave the value as 0.
-// Rather than call you every time they want to cook something in the microwave, the Elves would like to know every number that they can reach with at most three button presses (starting from the screen displaying 0).
+// [A->B]: When pressed, replaces all instances of A in the displayed value with B. 
+// If the screen currently shows 101, pushing [1->8] would change the value to 808. 
+// If the screen currently shows 0, pushing [0->8] would change the value to 8.
+function bSwap(button: string, display: number[]): number[] {
+    if (display.length == 0) {return []}
+    const chunks = button.split("->");
+    const a = parseInt(chunks[0]);
+    const b = parseInt(chunks[1]);
+    const updated = display.map((item) => (item === a ? b : item));
+    return updated
+}
+assert(aE(bSwap("1->8", [1, 0, 1]), [8, 0, 8]));
+assert(aE(bSwap("1->8", [1]), [8]));
+assert(aE(bSwap("1->8", [5, 0, 5]), [5, 0, 5]));
+assert(aE(bSwap("1->8", []), []));
+assert(aE(bSwap("1->8", [8, 1]), [8, 8]));
+
+
+// [oct]: When pressed, replaces the displayed value with the digits of its octal representation. 
+// If the screen currently shows 123, pushing [oct] would change the value to 173; 
+// pushing [oct] a second time would change the value to 255.
+function bOct(button: string, display: number[]): number[] {
+    if (display.length == 0) {return []}
+    const x = dispToNum(display)
+    return numToDisp(parseInt(x.toString(8)))
+}
+assert(aE(bOct("oct", [1, 2, 3]), [1, 7, 3]))
+assert(aE(bOct("oct", [1, 7, 3]), [2, 5, 5]))
+assert(aE(bOct("oct", []), []))
+
+// [bksp]: When pressed, removes the rightmost digit of the displayed value. 
+// (If the displayed value only had one digit, the value becomes 0 instead.) 
+// If the screen currently shows 26, pushing [bksp] would change the value to 2; 
+// pushing [bksp] a second time would change the value to 0, 
+// and pushing [bksp] again would leave the value as 0.
+function bBksp(button: string, display: number[]): number[] {
+    if (display.length == 0) {return []}
+    if (display.length == 1) {return [0]}
+    return display.slice(0, display.length - 1)
+}
+assert(aE(bBksp("bksp", [1, 2, 3]), [1, 2]))
+assert(aE(bBksp("bksp", [1]), [0]))
+
+
+// Rather than call you every time they want to cook something in the microwave, 
+// the Elves would like to know every number that they can reach with at most three 
+// button presses (starting from the screen displaying 0).
+
