@@ -1,0 +1,8 @@
+This one doesn't seem like much of a puzzle in part one at least.
+We'll want to model the display as an array.
+We'll want functions that mutate the array for each button.
+We'll need to parse the button presses and map it to functions.
+They'll be some string to number conversion which I'll need to get comfortable with.
+Doesn't seem like there is a tricky algorithm?
+We'll then need to get the permutations of any 3 of the available button presses
+The'll be duplicates and we'll need to make that unique, maybe that's some optimization there I am not thinking of

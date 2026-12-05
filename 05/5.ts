@@ -1,0 +1,125 @@
+// Example 
+// [9] [*9] [/2] [1->9] [oct] [bksp]
+// Starting from 0, you could obtain the following numbers with at most three button presses (where each number is followed by an example method to obtain it):
+
+// 0: (no buttons pushed)
+// 1: [9][oct][bksp]
+// 2: [9][/2][/2]
+// 4: [9][/2]
+// 5: [9][oct][/2]
+// 8: [9][*9][bksp]
+// 9: [9]
+// 11: [9][oct]
+// 13: [9][oct][oct]
+// 36: [9][/2][*9]
+// 40: [9][*9][/2]
+// 49: [9][9][/2]
+// 81: [9][*9]
+// 89: [9][*9][1->9]
+// 99: [9][9]
+// 119: [9][oct][9]
+// 121: [9][*9][oct]
+// 143: [9][9][oct]
+// 729: [9][*9][*9]
+// 819: [9][*9][9]
+// 891: [9][9][*9]
+// 999: [9][9][9]
+// The sum of all of these numbers (counting each distinct number only once) is 4268.
+
+// Puzzle:
+// [oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]
+//
+
+const testVectors: { input: string[]; expected: number }[] = [
+  { input: [], expected: 0 },
+  { input: ["9", "oct", "bksp"], expected: 1 },
+  { input: ["9", "/2", "/2"], expected: 2 },
+  { input: ["9", "/2"], expected: 4 },
+  { input: ["9", "oct", "/2"], expected: 5 },
+  { input: ["9", "*9", "bksp"], expected: 8 },
+  { input: ["9"], expected: 9 },
+  { input: ["9", "oct"], expected: 11 },
+  { input: ["9", "oct", "oct"], expected: 13 },
+  { input: ["9", "/2", "*9"], expected: 36 },
+  { input: ["9", "*9", "/2"], expected: 40 },
+  { input: ["9", "9", "/2"], expected: 49 },
+  { input: ["9", "*9"], expected: 81 },
+  { input: ["9", "*9", "1->9"], expected: 89 },
+  { input: ["9", "9"], expected: 99 },
+  { input: ["9", "oct", "9"], expected: 119 },
+  { input: ["9", "*9", "oct"], expected: 121 },
+  { input: ["9", "9", "oct"], expected: 143 },
+  { input: ["9", "*9", "*9"], expected: 729 },
+  { input: ["9", "*9", "9"], expected: 819 },
+  { input: ["9", "9", "*9"], expected: 891 },
+  { input: ["9", "9", "9"], expected: 999 },
+];
+
+const log = console.log.bind(console);
+const assert = console.assert.bind(console);
+
+for (const { input, expected } of testVectors) {
+  // ...
+}
+
+// from Google Search / Gemini, are arrays equal
+const aE = <T>(a: T[], b: T[]): boolean => {
+  return a.length === b.length && a.every((val, index) => val === b[index]);
+};
+
+const dispToNum = (disp: number[]): number => parseInt(disp.join(""));
+const numToDisp = (num: number): number[] =>String(num).split("").reduce<number[]>((acc, cur) => {
+  acc.push(Number(cur));
+  return acc;
+}, []);
+
+// [A]: When pressed, appends A to the displayed value. 
+// (If the displayed value was 0, it is replaced with A instead.) 
+// So, if the screen currently shows 0, pushing [3] once would change the value to 3, 
+// and pushing it a second time would change the value to 33.
+function bNumber(button: string, display: number[]): number[] {
+    display.push(parseInt(button));
+    return display
+}
+assert(aE(bNumber("9", []),[9]));
+assert(aE(bNumber("9", [8]), [8, 9]));
+
+// [*A]: When pressed, multiplies the displayed value by A. 
+// If the screen currently shows 0, pushing [*11] once would leave the value as 0; 
+// if the screen currently shows 123, pushing [*11] would change the value to 1353.
+function bMult(button: string, display: number[]): number[] {
+    if (display.length == 0) {return []}
+    const x = dispToNum(display)
+    const y = parseInt(button.slice(1));
+    display = numToDisp(x*y)
+    return display
+}
+assert(aE(bMult("*2", [2]), [4]));
+assert(aE(bMult("*1", [2]), [2]));
+assert(aE(bMult("*2", [0]), [0]));
+assert(aE(bMult("*0", [2]), [0]));
+assert(aE(bMult("*0", [0]), [0]));
+assert(aE(bMult("*3", []), []));
+assert(aE(bMult("*2", [2, 2]), [4, 4]));
+
+
+// [/A]: When pressed, divides the displayed value by A, rounded down. 
+// If the screen currently shows 118, pushing [/7] would change the value to 16; 
+// pushing [/7] again would change the value to 2.
+function bDiv(button: string, display: number[]): number[] {
+    if (display.length == 0) {return []}
+    const x = dispToNum(display)
+    const y = parseInt(button.slice(1));
+    display = numToDisp(Math.trunc(x/y))
+    return display
+}
+assert(aE(bDiv("/2", [4]), [2]));
+assert(aE(bDiv("/2", [5]), [2]));
+// console.log(bDiv("/0", [5]))
+assert(aE(bDiv("/1", [5]), [5]));
+assert(aE(bDiv("/7", [1, 1, 8]), [1, 6]));
+
+// [A->B]: When pressed, replaces all instances of A in the displayed value with B. If the screen currently shows 101, pushing [1->8] would change the value to 808. If the screen currently shows 0, pushing [0->8] would change the value to 8.
+// [oct]: When pressed, replaces the displayed value with the digits of its octal representation. If the screen currently shows 123, pushing [oct] would change the value to 173; pushing [oct] a second time would change the value to 255.
+// [bksp]: When pressed, removes the rightmost digit of the displayed value. (If the displayed value only had one digit, the value becomes 0 instead.) If the screen currently shows 26, pushing [bksp] would change the value to 2; pushing [bksp] a second time would change the value to 0, and pushing [bksp] again would leave the value as 0.
+// Rather than call you every time they want to cook something in the microwave, the Elves would like to know every number that they can reach with at most three button presses (starting from the screen displaying 0).
