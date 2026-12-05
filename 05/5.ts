@@ -73,15 +73,19 @@ const numToDisp = (num: number): number[] =>String(num).split("").reduce<number[
   return acc;
 }, []);
 
+type ButtonFunction = (button: string, display: number[]) => number[];
+
 // [A]: When pressed, appends A to the displayed value. 
 // (If the displayed value was 0, it is replaced with A instead.) 
 // So, if the screen currently shows 0, pushing [3] once would change the value to 3, 
 // and pushing it a second time would change the value to 33.
 function bNumber(button: string, display: number[]): number[] {
+    if (display.length == 1 && display[0] == 0) {display = []}
     display.push(parseInt(button));
     return display
 }
 assert(aE(bNumber("9", []),[9]));
+assert(aE(bNumber("9", [0]),[9]));
 assert(aE(bNumber("9", [8]), [8, 9]));
 
 // [*A]: When pressed, multiplies the displayed value by A. 
@@ -119,6 +123,7 @@ assert(aE(bDiv("/2", [5]), [2]));
 assert(aE(bDiv("/1", [5]), [5]));
 assert(aE(bDiv("/7", [1, 1, 8]), [1, 6]));
 assert(aE(bDiv("/2", []), []));
+assert(aE(bDiv("/2", [0]), [0]));
 
 // [A->B]: When pressed, replaces all instances of A in the displayed value with B. 
 // If the screen currently shows 101, pushing [1->8] would change the value to 808. 
@@ -135,6 +140,8 @@ assert(aE(bSwap("1->8", [1, 0, 1]), [8, 0, 8]));
 assert(aE(bSwap("1->8", [1]), [8]));
 assert(aE(bSwap("1->8", [5, 0, 5]), [5, 0, 5]));
 assert(aE(bSwap("1->8", []), []));
+assert(aE(bSwap("1->8", [0]), [0]));
+assert(aE(bSwap("0->8", [0]), [8]));
 assert(aE(bSwap("1->8", [8, 1]), [8, 8]));
 
 
@@ -149,6 +156,7 @@ function bOct(button: string, display: number[]): number[] {
 assert(aE(bOct("oct", [1, 2, 3]), [1, 7, 3]))
 assert(aE(bOct("oct", [1, 7, 3]), [2, 5, 5]))
 assert(aE(bOct("oct", []), []))
+assert(aE(bOct("oct", [0]), [0]))
 
 // [bksp]: When pressed, removes the rightmost digit of the displayed value. 
 // (If the displayed value only had one digit, the value becomes 0 instead.) 
@@ -162,9 +170,37 @@ function bBksp(button: string, display: number[]): number[] {
 }
 assert(aE(bBksp("bksp", [1, 2, 3]), [1, 2]))
 assert(aE(bBksp("bksp", [1]), [0]))
+assert(aE(bBksp("bksp", [0]), [0]))
 
 
 // Rather than call you every time they want to cook something in the microwave, 
 // the Elves would like to know every number that they can reach with at most three 
 // button presses (starting from the screen displaying 0).
 
+
+
+
+
+function getButtonFunc(button: string): ButtonFunction {
+    let buttFunc: ButtonFunction = bNumber;
+    if      (button[0] == "*") {buttFunc = bMult;}
+    else if (button[0] == "/") {buttFunc = bDiv;}
+    else if (button.slice(1,3) == "->") {buttFunc = bSwap;}
+    else if (button == "oct") {buttFunc = bOct;}
+    else if (button == "bksp") {buttFunc = bBksp;}
+
+    return buttFunc
+}
+
+function findCombos(buttons: string): number[] {
+    const timerVals: number[] = []
+    const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ")
+    for (const button of buttonA) {
+        const buttFunc = getButtonFunc(button)
+        console.log(buttFunc)
+    }
+    return timerVals;
+}
+
+const example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+findCombos(example)
