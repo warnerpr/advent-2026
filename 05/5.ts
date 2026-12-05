@@ -193,11 +193,14 @@ function getButtonFunc(button: string): ButtonFunction {
 }
 
 function findCombos(buttons: string): number[] {
-    const timerVals: number[] = []
-    const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ")
+    const timerVals: number[] = [];
+    const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ");
+    let display: number[] = [0]
     for (const button of buttonA) {
         const buttFunc = getButtonFunc(button)
-        console.log(buttFunc)
+        let newDisplay = buttFunc(button, display)
+        log(button, display, newDisplay)
+        display = newDisplay
     }
     return timerVals;
 }
