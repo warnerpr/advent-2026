@@ -58,10 +58,6 @@ const testVectors: { input: string[]; expected: number }[] = [
 const log = console.log.bind(console);
 const assert = console.assert.bind(console);
 
-for (const { input, expected } of testVectors) {
-  // ...
-}
-
 // from Google Search / Gemini, are arrays equal
 const aE = <T>(a: T[], b: T[]): boolean => {
   return a.length === b.length && a.every((val, index) => val === b[index]);
@@ -192,18 +188,52 @@ function getButtonFunc(button: string): ButtonFunction {
     return buttFunc
 }
 
-function findCombos(buttons: string): number[] {
-    const timerVals: number[] = [];
-    const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ");
+function findValueOfSequence(buttSeq: string[]): number[] {  
     let display: number[] = [0]
-    for (const button of buttonA) {
+    for (const button of buttSeq) {
         const buttFunc = getButtonFunc(button)
         let newDisplay = buttFunc(button, display)
-        log(button, display, newDisplay)
+        // log(button, display, newDisplay)
         display = newDisplay
     }
-    return timerVals;
+    return display;
+}
+
+for (const { input, expected } of testVectors) {
+    let value: number = dispToNum(findValueOfSequence(input))
+    assert(value == expected)
+}
+
+// Gemini gave me this since I was in a hurry
+function* permutations<T>(items: T[], length: number = items.length): Generator<T[]> {
+  if (length === 0) {
+    yield [];
+    return;
+  }
+
+  for (let i = 0; i < items.length; i++) {
+    const current = items[i];
+    const remaining = [...items.slice(0, i), ...items.slice(i + 1)];
+
+    for (const perm of permutations(remaining, length - 1)) {
+      yield [current, ...perm];
+    }
+  }
+}
+
+
+function findAllValues(buttons: string ): number[] {
+    const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ");
+    const allVals = new Set<number>();
+    let val: number = 0;
+    for (const perm of permutations(buttonA, 3)) {
+        val = dispToNum(findValueOfSequence(perm));
+        console.log(perm, val); 
+        allVals.add(val);       
+    }
+    return [...allVals].sort((a, b) => a - b)
 }
 
 const example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
-findCombos(example)
+log(findValueOfSequence(example.replaceAll("[", "").replaceAll("]", "").split(" ")))
+log(findAllValues(example))
