@@ -227,7 +227,7 @@ function findAllValues(buttons: string, presses: number[]): number[] {
 }
 
 function sum(nums: number[]): number {
-  return nums.reduce((acc, current) => acc + current, 0);
+    return nums.reduce((acc, current) => acc + current, 0);
 }
 
 const example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
@@ -238,5 +238,40 @@ const puzzlePartOne = "[oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]"
 log(sum(findAllValues(puzzlePartOne, [3])));
 assert(sum(findAllValues(puzzlePartOne, [3])) == 16122)
 
-// log("foo", sum(findAllValues(example, [1, 2, 3, 4, 5, 6, 7])));
+// had to cheat and look at reddit for the answer to part 2, my head just didn't see that approach...
+
+function handlePress(button: string, oldVal: number): number {
+    const buttFunc = getButtonFunc(button)
+    return buttFunc(button, oldVal)
+}
+
+function recurFind(buttonA: string[], seenVals: Set<number>, oldVal: number = 0): void {
+    for (const button of buttonA) {
+        const val = handlePress(button, oldVal)
+        if (seenVals.has(val)) {
+            log("already seen", val, "from", oldVal, "with button", button);
+            return;
+        }
+        else {
+            if (String(val).length > 4) {
+                // log("too long", val, "from", oldVal, "with button", button);
+                return;
+            }
+            seenVals.add(val);
+            console.log("added", val, "from", oldVal, "with button", button, "GOING DEEPER");
+            recurFind(buttonA, seenVals, val);
+        }
+    }
+}
+
+function findAllValuesPartTwo(buttons: string): number {
+    const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ");
+    const seenVals = new Set<number>();
+    recurFind(buttonA, seenVals);    
+    return sum([...seenVals])
+}
+
+log("foo", findAllValuesPartTwo(example));
+// 35332647
+// 3158843 
 // log(sum(findAllValues(puzzlePartOne)));
