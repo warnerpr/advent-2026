@@ -63,111 +63,96 @@ const aE = <T>(a: T[], b: T[]): boolean => {
   return a.length === b.length && a.every((val, index) => val === b[index]);
 };
 
-const dispToNum = (disp: number[]): number => parseInt(disp.join(""));
-const numToDisp = (num: number): number[] =>String(num).split("").reduce<number[]>((acc, cur) => {
-  acc.push(Number(cur));
-  return acc;
-}, []);
+// const dispToNum = (disp: number[]): number => parseInt(disp.join(""));
+// const numToDisp = (num: number): number[] =>String(num).split("").reduce<number[]>((acc, cur) => {
+//   acc.push(Number(cur));
+//   return acc;
+// }, []);
 
-type ButtonFunction = (button: string, display: readonly number[]) => number[];
+type ButtonFunction = (button: string, display: number) => number;
 
 // [A]: When pressed, appends A to the displayed value. 
 // (If the displayed value was 0, it is replaced with A instead.) 
 // So, if the screen currently shows 0, pushing [3] once would change the value to 3, 
 // and pushing it a second time would change the value to 33.
-function bNumber(button: string, display: number[]): number[] {
-    if (display.length == 1 && display[0] == 0) {display = []}
-    const newDisplay = [...display];
-    newDisplay.push(parseInt(button))
-    return newDisplay;
+function bNumber(button: string, display: number): number {
+    if (display != 0) {
+        display = display * 10;
+    }
+    display = display + parseInt(button)
+    return display;
 }
-assert(aE(bNumber("9", []),[9]));
-assert(aE(bNumber("9", [0]),[9]));
-assert(aE(bNumber("9", [8]), [8, 9]));
+
+assert(bNumber("9", 0) ==9);
+assert(bNumber("9", 8) == 89);
 
 // [*A]: When pressed, multiplies the displayed value by A. 
 // If the screen currently shows 0, pushing [*11] once would leave the value as 0; 
 // if the screen currently shows 123, pushing [*11] would change the value to 1353.
-function bMult(button: string, display: readonly number[]): number[] {
-    if (display.length == 0) {return []}
-    const x = dispToNum(display)
+function bMult(button: string, display: number): number {
     const y = parseInt(button.slice(1));
-    const newDisplay = numToDisp(x*y)
-    return newDisplay
+    return display * y
 }
-assert(aE(bMult("*2", [2]), [4]));
-assert(aE(bMult("*1", [2]), [2]));
-assert(aE(bMult("*2", [0]), [0]));
-assert(aE(bMult("*0", [2]), [0]));
-assert(aE(bMult("*0", [0]), [0]));
-assert(aE(bMult("*3", []), []));
-assert(aE(bMult("*2", [2, 2]), [4, 4]));
+assert(bMult("*2", 2) == 4), "bMult failed for *2, 2";
+assert(bMult("*1", 2) == 2), "bMult failed for *1, 2";
+assert(bMult("*2", 0) == 0), "bMult failed for *2, 0";
+assert(bMult("*0", 2) == 0), "bMult failed for *0, 2";
+assert(bMult("*0", 0) == 0), "bMult failed for *0, 0";
+assert(bMult("*2", 22) == 44, "bMult failed for *2, 22");
 
 
 // [/A]: When pressed, divides the displayed value by A, rounded down. 
 // If the screen currently shows 118, pushing [/7] would change the value to 16; 
 // pushing [/7] again would change the value to 2.
-function bDiv(button: string, display: readonly number[]): number[] {
-    if (display.length == 0) {return []}
-    const x = dispToNum(display)
+function bDiv(button: string, display: number): number {
     const y = parseInt(button.slice(1));
-    const newDisplay = numToDisp(Math.trunc(x/y))
-    return newDisplay
+    return Math.trunc(display / y)
 }
-assert(aE(bDiv("/2", [4]), [2]));
-assert(aE(bDiv("/2", [5]), [2]));
-// console.log(bDiv("/0", [5]))
-assert(aE(bDiv("/1", [5]), [5]));
-assert(aE(bDiv("/7", [1, 1, 8]), [1, 6]));
-assert(aE(bDiv("/2", []), []));
-assert(aE(bDiv("/2", [0]), [0]));
+assert(bDiv("/2", 4) == 2, "bDiv failed for /2, 4");
+assert(bDiv("/2", 5) == 2, "bDiv failed for /2, 5");
+assert(bDiv("/1", 5) == 5, "bDiv failed for /1, 5");
+assert(bDiv("/7", 118) == 16, "bDiv failed for /7, 118");
+assert(bDiv("/2", 0) == 0, "bDiv failed for /2, 0");
 
 // [A->B]: When pressed, replaces all instances of A in the displayed value with B. 
 // If the screen currently shows 101, pushing [1->8] would change the value to 808. 
 // If the screen currently shows 0, pushing [0->8] would change the value to 8.
-function bSwap(button: string, display: readonly number[]): number[] {
-    if (display.length == 0) {return []}
+function bSwap(button: string, display: number): number {
     const chunks = button.split("->");
     const a = parseInt(chunks[0]);
     const b = parseInt(chunks[1]);
-    const updated = display.map((item) => (item === a ? b : item));
-    return updated
+    display = parseInt(String(display).replaceAll(a, b))
+    return display
 }
-assert(aE(bSwap("1->8", [1, 0, 1]), [8, 0, 8]));
-assert(aE(bSwap("1->8", [1]), [8]));
-assert(aE(bSwap("1->8", [5, 0, 5]), [5, 0, 5]));
-assert(aE(bSwap("1->8", []), []));
-assert(aE(bSwap("1->8", [0]), [0]));
-assert(aE(bSwap("0->8", [0]), [8]));
-assert(aE(bSwap("1->8", [8, 1]), [8, 8]));
+assert(bSwap("1->8", 101) == 808, "bSwap failed for 1->8, 101");
+assert(bSwap("1->8", 1) == 8, "bSwap failed for 1->8, 1");
+assert(bSwap("1->8", 505) == 505, "bSwap failed for 1->8, 505");
+assert(bSwap("1->8", 0) == 0, "bSwap failed for 1->8, 0");
+assert(bSwap("0->8", 0) == 8, "bSwap failed for 0->8, 0");
+assert(bSwap("1->8", 81) == 88, "bSwap failed for 1->8, 81");
 
 
 // [oct]: When pressed, replaces the displayed value with the digits of its octal representation. 
 // If the screen currently shows 123, pushing [oct] would change the value to 173; 
 // pushing [oct] a second time would change the value to 255.
-function bOct(button: string, display: readonly number[]): number[] {
-    if (display.length == 0) {return []}
-    const x = dispToNum(display)
-    return numToDisp(parseInt(x.toString(8)))
+function bOct(button: string, display: number): number {
+    return parseInt(display.toString(8))
 }
-assert(aE(bOct("oct", [1, 2, 3]), [1, 7, 3]))
-assert(aE(bOct("oct", [1, 7, 3]), [2, 5, 5]))
-assert(aE(bOct("oct", []), []))
-assert(aE(bOct("oct", [0]), [0]))
+assert(bOct("oct", 123) == 173, "bOct failed for oct, 123");
+assert(bOct("oct", 173) == 255, "bOct failed for oct, 173");
+assert(bOct("oct", 0) == 0, "bOct failed for oct, 0");
 
 // [bksp]: When pressed, removes the rightmost digit of the displayed value. 
 // (If the displayed value only had one digit, the value becomes 0 instead.) 
 // If the screen currently shows 26, pushing [bksp] would change the value to 2; 
 // pushing [bksp] a second time would change the value to 0, 
 // and pushing [bksp] again would leave the value as 0.
-function bBksp(button: string, display: readonly number[]): number[] {
-    if (display.length == 0) {return []}
-    if (display.length == 1) {return [0]}
-    return display.slice(0, display.length - 1)
+function bBksp(button: string, display: number): number {
+    return display < 10 ? 0 : Math.trunc(display / 10)
 }
-assert(aE(bBksp("bksp", [1, 2, 3]), [1, 2]))
-assert(aE(bBksp("bksp", [1]), [0]))
-assert(aE(bBksp("bksp", [0]), [0]))
+assert(bBksp("bksp", 123) == 12, "bBksp failed for bksp, 123");
+assert(bBksp("bksp", 1) == 0, "bBksp failed for bksp, 1");
+assert(bBksp("bksp", 0) == 0, "bBksp failed for bksp, 0");
 
 
 // Rather than call you every time they want to cook something in the microwave, 
@@ -189,12 +174,12 @@ function getButtonFunc(button: string): ButtonFunction {
     return buttFunc
 }
 
-function findValueOfSequence(buttSeq: string[]): number[] {  
-    let display: number[] = [0]
+function findValueOfSequence(buttSeq: string[]): number {  
+    let display = 0
     for (const button of buttSeq) {
         const buttFunc = getButtonFunc(button)
         let newDisplay = buttFunc(button, display)
-        if (newDisplay.length <= 4) {
+        if (String(newDisplay).length <= 4) {
             // log(button, display, newDisplay)
             display = newDisplay
         }
@@ -203,8 +188,8 @@ function findValueOfSequence(buttSeq: string[]): number[] {
 }
 
 for (const { input, expected } of testVectors) {
-    let value: number = dispToNum(findValueOfSequence(input))
-    assert(value == expected)
+    let value: number = findValueOfSequence(input)
+    assert(value == expected, `findValueOfSequence failed for ${input}, expected ${expected}, got ${value}`);
 }
 
 // Gemini gave me this since I was in a hurry
@@ -232,8 +217,8 @@ function findAllValues(buttons: string, presses: number[]): number[] {
     let val: number = 0;
     for (const numPresses of presses) {
         for (const perm of permutations(buttonA, numPresses)) {
-            log(buttonA, numPresses, perm)
-            val = dispToNum(findValueOfSequence(perm));
+            // log(buttonA, numPresses, perm)
+            val = findValueOfSequence(perm);
             // console.log(perm, val); 
             allVals.add(val);       
         }
@@ -253,5 +238,5 @@ const puzzlePartOne = "[oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]"
 log(sum(findAllValues(puzzlePartOne, [3])));
 assert(sum(findAllValues(puzzlePartOne, [3])) == 16122)
 
-log("foo", sum(findAllValues(example, [1, 2, 3, 4, 5, 6, 7])));
+// log("foo", sum(findAllValues(example, [1, 2, 3, 4, 5, 6, 7])));
 // log(sum(findAllValues(puzzlePartOne)));
