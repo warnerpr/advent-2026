@@ -249,17 +249,17 @@ function recurFind(buttonA: string[], seenVals: Set<number>, oldVal: number = 0)
     for (const button of buttonA) {
         const val = handlePress(button, oldVal)
         if (seenVals.has(val)) {
-            log("already seen", val, "from", oldVal, "with button", button);
-            return;
+            // log("already seen", val, "from", oldVal, "with button", button);
+            continue;
         }
         else {
             if (String(val).length > 4) {
                 // log("too long", val, "from", oldVal, "with button", button);
-                return;
+                continue // had to get Claude to remind me this should be continue not a return!
             }
             seenVals.add(val);
-            console.log("added", val, "from", oldVal, "with button", button, "GOING DEEPER");
-            recurFind(buttonA, seenVals, val);
+            // console.log("added", val, "from", oldVal, "with button", button, "GOING DEEPER");
+            recurFind(buttonA, seenVals, val);       
         }
     }
 }
@@ -267,11 +267,10 @@ function recurFind(buttonA: string[], seenVals: Set<number>, oldVal: number = 0)
 function findAllValuesPartTwo(buttons: string): number {
     const buttonA = buttons.replaceAll("[", "").replaceAll("]", "").split(" ");
     const seenVals = new Set<number>();
-    recurFind(buttonA, seenVals);    
+    recurFind(buttonA, seenVals);
+    log("found", seenVals.size, "values");    
     return sum([...seenVals])
 }
 
-log("foo", findAllValuesPartTwo(example));
-// 35332647
-// 3158843 
-// log(sum(findAllValues(puzzlePartOne)));
+assert(35332647 == findAllValuesPartTwo(example));
+assert(41730060 === findAllValuesPartTwo(puzzlePartOne));
