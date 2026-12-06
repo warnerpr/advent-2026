@@ -78,7 +78,33 @@ function recRmEdge(insMap: Map<number, Set<number>>): Map<number, Set<number>> {
     return insMap
 }
 
-log(recRmEdge(getConnMap(exIns)).keys().next().value)
+function rmPt(pt:number, insMap: Map<number, Set<number>>) {
+    for (const [point, conns] of insMap) {
+        conns.delete(pt)
+    } 
+    insMap.delete(pt)
+}
 
-log(recRmEdge(getConnMap(readInputFile())).keys().next().value)
+function iterRmEdge(insMap: Map<number, Set<number>>): Map<number, Set<number>> {
+    while (insMap.size > 1) {
+        let delCount = 0;
+        const ptsToRm: number[] = [];
+        for (const [point, conns] of insMap) { 
+            if (conns.size < 4) {
+                ptsToRm.push(point)
+            }
+        }
+        ptsToRm.map((v, i, a) => (rmPt(v, insMap)))
+        delCount += ptsToRm.length;
+        log("size: ", insMap.size, "deleted:", delCount);
+        if (insMap.size == 10) {log(insMap)}
+    }
+    return insMap
+}
+
+log(recRmEdge(getConnMap(exIns)).keys().next().value)
+log(iterRmEdge(getConnMap(exIns)).keys().next().value)
+
+log(iterRmEdge(getConnMap(readInputFile())).keys().next().value)
+assert(iterRmEdge(getConnMap(readInputFile())).keys().next().value == 849)
 
