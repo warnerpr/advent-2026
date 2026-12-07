@@ -15,6 +15,33 @@ const exIns =
 3-1
 8-3`;
 
+const fiveByFive = `
+1-2,6
+2-3,7
+3-4,8
+4-5,9
+5-10
+6-7,11
+7-8,12
+8-9,13
+9-10,14
+10-15
+11-12,16
+12-13,17
+13-14,18
+14-15,19
+15-20
+16-17,21
+17-18,22
+18-19,23
+19-20,24
+20-25
+21-22
+22-23
+23-24
+24-25
+`
+
 // build the full connectivity graph in a dict / map with redundant unidirectional data
 // delete the edges, that is those with 2 or 3 connections, then iterate
 
@@ -102,9 +129,129 @@ function iterRmEdge(insMap: Map<number, Set<number>>): Map<number, Set<number>> 
     return insMap
 }
 
-log(recRmEdge(getConnMap(exIns)).keys().next().value)
-log(iterRmEdge(getConnMap(exIns)).keys().next().value)
+log(recRmEdge(getConnMap(exIns)).keys().next().value);
+log(iterRmEdge(getConnMap(exIns)).keys().next().value);
 
-log(iterRmEdge(getConnMap(readInputFile())).keys().next().value)
-assert(iterRmEdge(getConnMap(readInputFile())).keys().next().value == 849)
+log(iterRmEdge(getConnMap(readInputFile())).keys().next().value);
+assert(iterRmEdge(getConnMap(readInputFile())).keys().next().value == 849);
 
+log(iterRmEdge(getConnMap(fiveByFive)));
+const fFBMap = getConnMap(fiveByFive);
+
+const known1 = new Map<Number, Number[]>;
+known1.set(12, [2, 3]);
+known1.set(9,  [4, 2]);
+known1.set(23, [3, 5]);
+log(known1);
+
+
+// // depth first search to find the route, will this recurse too deep?
+// function recurSearch(visited: Set<number>, connMap:  Map<number, Set<number>>, cur: number, target:number, routes: number[][]): number[][] {
+//     for (const next of connMap.get(cur)) {
+//         if (visited.has(next)) {
+//             continue;
+//         }
+//         else if (next == target) {
+//             return 
+
+//         }
+//         else {
+//             routes = recurSearch(visited, connMap, next, target, routes)
+//         }
+//     }
+//     return routes
+// }
+
+// function findPaths(connMap:  Map<number, Set<number>>, start: number, target: number,): number[][] {
+//     const visited = new Set<number>();
+//     const routes: number[][]= [[]];
+//     const route = recurSearch(visited, connMap, start, target)
+// return route
+// }
+
+// findPaths(fFBMap, 12, 23);
+
+function buildGrids(insMap:  Map<number, Set<number>>): number[][][] {
+    const grid = [[]]
+
+    // find corners
+    const corners: number[]= [];
+    for (const [point, conns] of insMap) {
+        if (conns.size == 2) {
+            corners.push(point)
+        }
+    }
+    // build a map from each corner
+    for (const corner of corners) {
+        const visited = new Set<number>();
+        
+        // "top" row
+        
+        const cConns = insMap.get(corner)
+        grid[0].push(corner)
+        visited.add(corner)
+        let next = [...cConns][0];
+        log("corner", corner, "next", next)
+        let nextRowStart = [...cConns][1];
+        log("corner", corner, "next", next, "nextRowStart", nextRowStart)
+        log(corner, next)
+        
+        while (insMap.get(next).size ==3 ) {
+            grid[0].push(next)
+            visited.add(next)
+            const nextConns = insMap.get(next);
+            log("next", next, "nextConns", nextConns)
+            for (const nextNext of nextConns) {
+                log("visited", visited)
+                log("nextNext", nextNext, "!visited.has(nextNext)", !visited.has(nextNext), "insMap.get(nextNext)", insMap.get(nextNext))
+                if (!visited.has(nextNext) && insMap.get(nextNext).size < 4) {
+
+                    log("nextNext", nextNext)
+                    next = nextNext;
+                    break;
+                }
+            }
+            
+            
+        }  
+        // and in end of row
+        grid[0].push(next)
+        visited.add(next)
+
+        log("middle rows", "grid", grid)
+        // middle rows
+        next = nextRowStart;
+        let endFound = false;
+        grid[1] = []
+        while (!endFound) {
+            grid[1].push(next)
+            visited.add(next)
+            const nextConns = insMap.get(next);
+            log("next", next, "nextConns", nextConns)
+            for (const nextNext of nextConns) {
+                log("visited", visited);
+                log("nextNext", nextNext, 
+                    // "!visited.has(nextNext)", !visited.has(nextNext), 
+                    "insMap.get(nextNext)", insMap.get(nextNext),
+                    "insMap.get(nextNext).intersection(visited).length", insMap.get(nextNext).intersection(visited).size
+                );
+                if (!visited.has(nextNext) && insMap.get(nextNext).intersection(visited).size == 2) {
+                    log('FOUND IT', nextNext)
+                    next = nextNext;
+        
+                    if (insMap.get(nextNext).size < 4) {
+                        log("hit the end", nextNext);
+                        next = nextNext;
+                        endFound = true;
+                        break;
+                    }
+                }
+            } 
+        }
+    break;
+    }
+    log("grid", grid)
+    return grid
+}
+
+log(buildGrids(fFBMap));
