@@ -254,4 +254,106 @@ function buildGrids(insMap:  Map<number, Set<number>>): number[][][] {
     return grid
 }
 
-log(buildGrids(fFBMap));
+function findCorners(map:  Map<number, Set<number>>): number[] {
+    const corners: number[]= [];
+    for (const [point, conns] of map) {
+        if (conns.size == 2) {
+            corners.push(point)
+        }
+    }
+    return corners
+}
+
+interface NextResult {
+  endOfRow: boolean;
+  curr: number;
+}
+
+function getNext(map:  Map<number, Set<number>>, visited: Set<number>, curr: number): NextResult {
+    let endOfRow: boolean = false;
+    visited.add(curr);
+
+//   1. haven't been there yet
+//   2. most connections to where we've been already
+// End of row can be detected as we transition from 4 to 3 connections or 3 to 2 (latter being end a corner too)
+    
+    const candidates = map.get(curr).difference(visited);
+    // log("visited", visited, "curr", curr, "candidates", candidates)
+    const next = [...candidates].reduce((min, can) =>
+        (map.get(can).intersection(visited).size) > (map.get(min).intersection(visited).size) ? can : min);
+
+
+    curr = next;
+    visited.add(curr)
+    if (map.get(next).difference(visited).size == 1) {
+    log("end of row!", "next", next, "map.get(next)", map.get(next), 
+    "map.get(next).difference(visited)", map.get(next).difference(visited), 
+    "map.get(next).intersection(visited)", map.get(next).intersection(visited))
+    endOfRow = true;
+    }
+
+    return {
+        endOfRow: endOfRow,
+        curr: curr
+    }
+}
+
+function buildGrid(map:  Map<number, Set<number>>, corner: number) {
+    const grid: number[][] = [[]];
+    const visited = new Set<number>();
+
+    // first time we need to force a direction:
+    let startOfPrevRow = corner;
+    let row: number[] = [];
+    row.push(corner);
+    visited.add(corner);
+    let curr = [...map.get(corner)][0];
+    row.push(curr);
+    visited.add(curr);
+
+    let endOfGrid = false;
+    while (endOfGrid == false) {
+        // find rest of the row
+        let endOfRow = false;
+        while (endOfRow == false) {
+            ({endOfRow, curr} = getNext(map, visited, curr));
+            // log("whileloop", "endOfRow", endOfRow, "curr", curr)
+            row.push(curr)
+        }
+        grid.push(row)
+        row = new Array<number>();
+        ({endOfRow, curr} = getNext(map, visited, startOfPrevRow));
+        startOfPrevRow = curr;
+        row.push(curr)
+        log("grid", grid)
+        // logic to find start of next row and set rowStart
+        // startOfRow = 
+    }
+        
+
+    return grid
+}
+
+// find the grid
+// start at a corner
+// pick a direction
+// now we have 2 points in grid
+// remember start of row point
+// for each row, next point is selected this priority order:
+//   1. haven't been there yet
+//   2. fewest other connections (this favors edges / corners
+//   3. connection to where we've alredy been
+// End of row can be detected as we transition from 4 to 3 connections or 3 to 2 (latter being end a corner too)
+// repeat for the next row, finding next row from remembered start of row
+function buildGrids2(map:  Map<number, Set<number>>): number[][][] {
+    const grids = [[[]]]
+    const corners: number[] = findCorners(map);
+    for (const corner of corners) {
+        log(buildGrid(map, corner));
+    }
+    return grids
+}
+
+
+
+log(buildGrids2(fFBMap));
